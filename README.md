@@ -2,6 +2,8 @@
 
 A tiny Flask-based notes service used as the demo target for the PR Review Agent.
 
+It exposes a small HTTP API for creating, listing, and reading notes, backed by SQLite.
+
 ## Run
 
 ```bash
