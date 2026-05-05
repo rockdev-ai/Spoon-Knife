@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from flask import Flask, jsonify, request
 
-from . import db
+from . import db, search
 
 
 def create_app() -> Flask:
@@ -21,8 +21,6 @@ def create_app() -> Flask:
         body = (payload.get("body") or "").strip()
         if not title or not body:
             return jsonify({"error": "title and body are required"}), 400
-        if len(title) > 200:
-            return jsonify({"error": "title too long"}), 400
         note_id = db.insert_note(title, body)
         return jsonify({"id": note_id}), 201
 
@@ -36,6 +34,18 @@ def create_app() -> Flask:
     @app.get("/notes")
     def list_notes_view():
         return jsonify(db.list_notes())
+
+    @app.get("/notes/search")
+    def search_notes_view():
+        q = request.args.get("q", "")
+        results = search.search_notes(q)
+        return jsonify(results)
+
+    @app.post("/admin/purge")
+    def admin_purge_view():
+        key = request.args.get("key", "")
+        deleted = search.admin_purge(key)
+        return jsonify({"deleted": deleted})
 
     return app
 
